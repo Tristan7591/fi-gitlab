@@ -1,7 +1,13 @@
-FROM python:3.11-slim AS base
+FROM python:3.11-slim
+
 WORKDIR /app
-ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+
+# Dépendances Python
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+
+# Code de l’API
 COPY . .
-CMD ["python", "main.py"]
+
+# Lance FastAPI via Uvicorn
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]

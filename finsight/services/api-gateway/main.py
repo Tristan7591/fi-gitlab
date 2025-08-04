@@ -1,4 +1,4 @@
-import os, json, asyncio, aioredis, asyncpg
+import os, json, asyncio, redis.asyncio as redis, asyncpg
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Query
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -10,7 +10,7 @@ POSTGRES_DSN = os.getenv("POSTGRES_DSN", "postgresql://finsight:finsight@postgre
 
 @app.on_event("startup")
 async def startup():
-    app.state.redis = aioredis.from_url(REDIS_URL, decode_responses=True)
+    app.state.redis = redis.from_url(REDIS_URL, decode_responses=True)
     app.state.pg = await asyncpg.create_pool(dsn=POSTGRES_DSN)
 
 @app.get("/news")
