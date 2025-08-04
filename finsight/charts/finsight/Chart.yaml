@@ -1,0 +1,12 @@
+aapiVersion: v2
+name: finsight
+version: 0.1.0
+appVersion: "0.1.0"
+dependencies:
+  - name: postgresql
+    version: 14.2.3
+    repository: "https://charts.bitnami.com/bitnami"
+    alias: postgres
+  - name: redis
+    version: 18.4.2
+    repository: "https://charts.bitnami.com/bitnami"

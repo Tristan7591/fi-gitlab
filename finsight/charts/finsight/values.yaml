@@ -1,0 +1,17 @@
+images:
+  api:   { repository: "", tag: "" }
+  quote: { repository: "", tag: "" }
+  news:  { repository: "", tag: "" }
+  rf:    { repository: "", tag: "" }
+  web:   { repository: "", tag: "" }
+
+postgres:
+  enabled: true
+  auth:
+    username: finsight
+    password: finsight
+    database: finsight
+redis:
+  architecture: standalone
+  auth:
+    enabled: false

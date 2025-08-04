@@ -1,0 +1,74 @@
+version: "3.9"
+services:
+  postgres:
+    image: timescale/timescaledb:latest-pg15
+    environment:
+      POSTGRES_PASSWORD: finsight
+      POSTGRES_USER: finsight
+      POSTGRES_DB: finsight
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "finsight"]
+      interval: 5s
+      retries: 5
+    ports: ["5432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+
+  redis:
+    image: redis:7
+    ports: ["6379:6379"]
+
+  migrate:
+    image: flyway/flyway:10
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: migrate
+    environment:
+      FLYWAY_URL: jdbc:postgresql://postgres:5432/finsight
+      FLYWAY_USER: finsight
+      FLYWAY_PASSWORD: finsight
+    volumes:
+      - ./migrations:/flyway/sql
+
+  api:
+    build: ./services/api-gateway
+    environment:
+      POSTGRES_DSN: postgresql://finsight:finsight@postgres:5432/finsight
+      REDIS_URL: redis://redis:6379
+    ports: ["8000:8000"]
+    depends_on:
+      - migrate
+      - redis
+
+  quote:
+    build: ./services/quote-svc
+    environment:
+      POSTGRES_DSN: postgresql://finsight:finsight@postgres:5432/finsight
+      REDIS_URL: redis://redis:6379
+      TICKERS: ${TICKERS:-AAPL,MSFT,SPY}
+    depends_on: [migrate, redis]
+
+  news:
+    build: ./services/news-svc
+    environment:
+      POSTGRES_DSN: postgresql://finsight:finsight@postgres:5432/finsight
+      REDIS_URL: redis://redis:6379
+    depends_on: [migrate, redis]
+
+  rf:
+    build: ./services/rf-rate-svc
+    environment:
+      POSTGRES_DSN: postgresql://finsight:finsight@postgres:5432/finsight
+      REDIS_URL: redis://redis:6379
+      FRED_API_KEY: ${FRED_API_KEY}
+    depends_on: [migrate]
+
+  web:
+    build: ./webapp
+    environment:
+      VITE_API_URL: http://localhost:8000
+    ports: ["8080:80"]
+    depends_on: [api]
+
+volumes:
+  pgdata:

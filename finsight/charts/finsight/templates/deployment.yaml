@@ -1,0 +1,35 @@
+{{- $svc := .Values.serviceName | default .Chart.Name -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "finsight.fullname" . }}-{{ .Values.component }}
+  labels:
+    {{- include "finsight.labels" . | nindent 4 }}
+    app.kubernetes.io/component: {{ .Values.component }}
+spec:
+  replicas: {{ .Values.replicas | default 1 }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "finsight.name" . }}
+      app.kubernetes.io/component: {{ .Values.component }}
+  template:
+    metadata:
+      labels:
+        {{- include "finsight.labels" . | nindent 8 }}
+        app.kubernetes.io/component: {{ .Values.component }}
+    spec:
+      containers:
+        - name: {{ .Values.component }}
+          image: {{ printf "%s:%s" .Values.image.repository .Values.image.tag }}
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: POSTGRES_HOST
+              value: {{ printf "%s-postgres" (include "finsight.fullname" .) }}
+          ports:
+            - containerPort: {{ .Values.containerPort | default 8000 }}
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.containerPort | default 8000 }}
+            initialDelaySeconds: 10
+            periodSeconds: 15
